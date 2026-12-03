@@ -1,0 +1,32 @@
+name: Daily Production Run
+
+on:
+  schedule:
+    - cron: '0 14 * * *' # Runs daily at 14:00 UTC
+  workflow_dispatch: # Allows manual trigger anytime
+
+jobs:
+  daily-production:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run setup script
+        run: bash .openhands/setup.sh
+
+      - name: Run OpenCode on AGENTS.md
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          PAYMEGATE_API_KEY: ${{ secrets.PAYMEGATE_API_KEY }}
+          # Add your LLM key secret name below (e.g., GEMINI_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY)
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          npm install -g opencode-ai
+          opencode run "Read AGENTS.md in the root of this repository and execute the entire daily production run from start to finish."
+          
